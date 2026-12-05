@@ -13,22 +13,7 @@ The resilience testing infrastructure has been fully implemented:
 
 ---
 
-## Current Status: Docker Registry Unreachable
-
-**Issue:** Docker Hub (`registry-1.docker.io`) is currently unavailable from your network.
-
-**Impact:** Cannot pull required images:
-- `nginx:1.25-alpine`
-- `grafana/loki:2.9.0`
-- `ghcr.io/shopify/toxiproxy:2.9.0`
-- `postgres:16-alpine`
-- `redis:7-alpine`
-- `grafana/grafana:*`
-- `prom/prometheus:*`
-
----
-
-## When Registry Access is Restored
+## Run the resilience tests
 
 ### Option 1: Full automated run
 

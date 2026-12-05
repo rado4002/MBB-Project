@@ -60,6 +60,5 @@ Focused PostgreSQL suites use fixture-specific database settings. For example, t
 - [Current architecture](docs/architecture.md) covers the operating model, key workflows, and code map.
 - [Frontend guide](frontend/README.md) covers the React workspace, local checks, and browser authentication.
 - [Project foundation](Documentation/Project%20Definition%20%26%20Foundation.md), [goals](Documentation/Goal%20Statement.md), and [roadmap](Documentation/Implementation%20Roadmap%20%26%20Workflow.md) record the original lead-nurturing initiative and its targets.
-- [High-level design](Documentation/Architecture/High%20Level%20Design/README.md) and [low-level design](Documentation/Architecture/Low%20Level%20Design/README.md) index the historical design specifications.
 
 The repository describes MBB as an internal project. See the [license file](LICENSE).
