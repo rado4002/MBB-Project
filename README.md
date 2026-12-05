@@ -2,15 +2,19 @@
 
 MBB ya Kin is a WhatsApp-first commerce and customer operations platform for teams in the Democratic Republic of the Congo. It brings customer conversations, product availability, pricing, and order acceptance into one operator workspace. The design accounts for intermittent connectivity and power interruptions.
 
+## Project status
+
+**MBB ya Kin is in active development.** The capabilities below describe the current GitHub code. Local tests and controlled runs cover specific workflows, including order confirmation, the operator Inbox, and messaging recovery. A live pilot and production deployment have yet to be validated. Live payment settlement and automated customer follow-up are outside the current validated scope.
+
 ## What an operator can do
 
-In the React Inbox, an operator can take ownership of a conversation, look up an offer, and prepare a single-item order draft. MBB reads the product variant, current price, and stock availability from their respective domains. The customer confirms the exact terms. A valid confirmation creates one pending order, and replaying it does not create another.
+In the React Inbox, an operator can take ownership of a conversation, look up an offer, and prepare a single-line order draft for one product variant. MBB reads the product variant, current price, and stock availability from their respective domains. The customer confirms the exact terms. A valid confirmation creates one pending order, and replaying it does not create another.
 
-| Area | Implemented on GitHub | Scope |
+| Area | Implemented capability | Current limits |
 | --- | --- | --- |
 | Products, Pricing, and Stock | Product families and sellable variants, USD prices and derived Congolese franc (CDF) quotes, availability, and audited inventory operations | Administrators manage exact quantities and manual exchange rates. Automatic rate refresh is off by default. |
 | Inbox and Customers | Conversation ownership, replies, notes, escalation, offer lookup, order drafts, customer records, and opt-out from verified inbound evidence | Inbox masks phone identity. An accepted reply still requires separate delivery evidence. |
-| Orders and Payments | Order acceptance, provider-independent pending payment intents, and guarded preparation, dispatch, and receipt confirmation for eligible paid and allocated single-line orders | Accepting an order leaves payment and stock allocation pending. External settlement is outside the documented payment flow. |
+| Orders and Payments | Order acceptance, provider-independent pending payment intents, and guarded preparation, dispatch, and receipt confirmation for eligible paid and allocated single-line orders | Order acceptance creates a pending order. Payment verification and stock allocation are separate steps. External settlement is outside the current payment flow. |
 | AI and Relance | Optional AI-assisted search, draft preparation, and human handoff. Relance (customer follow-up) has an offline V2 delivery contract. | AI providers are disabled by default. Relance V2 has no live sender wiring. |
 
 ## Architecture
@@ -29,7 +33,7 @@ For domain ownership, the order lifecycle, and the main code entry points, see t
 | [Conversation ownership](docs/bca2-slice6-validation.md) | Local integration checks for handoff and protection against work from a previous owner. |
 | [Products → Stock → Inbox regression runner](scripts/run_products_stock_inbox_e2e.py) | A repeatable browser check covering catalog, pricing, stock, offer lookup, permissions, and customer and order navigation. |
 
-Each report applies to the revision and conditions it records. The protected `local-stabilized-v1` tag identifies the local recovery baseline. Pilot and production readiness require separate runtime evidence.
+Each report applies to the revision and conditions it records. The protected `local-stabilized-v1` tag identifies the local recovery baseline. The baseline and the evidence below apply to local validation.
 
 ## Develop locally
 

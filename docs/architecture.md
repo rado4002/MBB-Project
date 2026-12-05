@@ -2,6 +2,8 @@
 
 [Project overview](../README.md) · [Frontend guide](../frontend/README.md)
 
+This guide describes the implemented architecture during active development. See the [project status](../README.md#project-status) and [validation evidence](../README.md#validation) for the scope of local testing.
+
 ## System structure
 
 ```mermaid

@@ -4,6 +4,8 @@
 
 The React workspace serves MBB operators and administrators. Inbox supports conversation ownership, replies, notes, escalation, offer lookup, and order draft preparation. The Business workspace includes Products, Stock, Orders, exchange rates, and Customers. The [router](src/app/router.tsx) defines available routes and role restrictions.
 
+The workspace is part of the actively developed MBB codebase. The setup below is for development and controlled validation. See the [project status](../README.md#project-status).
+
 ## Develop locally
 
 Use a Node 22 release supported by the project dependencies. Run these commands from `frontend/`.
