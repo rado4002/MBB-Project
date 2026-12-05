@@ -1,10 +1,9 @@
 # ========== ENVIRONMENT & SECRETS ==========
 .env
-.env.recovery-dryrun
-.env.local
-.env.*.local
-.env.production
-.env.staging
+.env.*
+!.env.example
+!.env.recovery-dryrun.example
+!.env.recovery-live.example
 *.pem
 *.key
 *.crt
@@ -119,8 +118,9 @@ ehthumbs.db
 Thumb.db
 
 # ========== SECRETS (NEVER COMMIT) ==========
-secrets/*.txt
-!secrets/.gitkeep
+/secrets/*
+!/secrets/.gitkeep
+/baileys/sessions/
 
 # ========== PROJECT-SPECIFIC ==========
 config/products.json.bak

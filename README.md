@@ -1,162 +1,68 @@
 # MBB ya Kin
 
-MBB is a business-operating platform for the Democratic Republic of Congo,
-combining catalog, pricing, stock, order acceptance, and customer conversations.
-WhatsApp is a customer channel; the React workspace supports human operators
-and administrators. Development proceeds through coherent vertical capabilities
-that respect domain ownership and tolerate limited connectivity and power loss.
+MBB ya Kin is a WhatsApp-first commerce and customer operations platform for teams in the Democratic Republic of the Congo. It brings customer conversations, product availability, pricing, and order acceptance into one operator workspace. The design accounts for intermittent connectivity and power interruptions.
 
-## Current capabilities
+## Project status
 
-The following is an implementation inventory, not a claim that the full platform
-has passed end-to-end validation.
+**MBB ya Kin is in active development.** The capabilities below describe the current GitHub code. Local tests and controlled runs cover specific workflows, including order confirmation, the operator Inbox, and messaging recovery. A live pilot and production deployment have yet to be validated. Live payment settlement and automated customer follow-up are outside the current validated scope.
 
-| Area | Implemented | Boundary / remaining evidence |
+## What an operator can do
+
+In the React Inbox, an operator can take ownership of a conversation, look up an offer, and prepare a single-line order draft for one product variant. MBB reads the product variant, current price, and stock availability from their respective domains. The customer confirms the exact terms. A valid confirmation creates one pending order, and replaying it does not create another.
+
+| Area | Implemented capability | Current limits |
 | --- | --- | --- |
-| Products and variants | Product-family browsing; administrator creation of inactive Products and first variants; lifecycle controls and commercial review; product images with variant overrides. Variants are Sellable Items with their own identity. | Image management uses HTTPS asset URLs, not an upload service. The isolated Products → Stock → Inbox journey is covered by a real-browser regression test. |
-| Pricing | Current USD prices and history; manual/automatic USD-CDF exchange-rate authority; derived CDF quotes; Administrator workspace for manual rate review, update, history, and explicit return to manual mode. | Pricing owns monetary authority. Automatic refresh is default-off and unavailable in the workspace pending provider approval and credential validation. The ExchangeRate-API adapter uses the provider's documented Bearer-token request format. |
-| Stock | Quantity-derived availability, unknown-count handling, administrator receive/adjust operations, movement history, stale-state checks, operation-key replay protection, atomic full-quantity allocation for paid single-line Orders, and one-time physical deduction at guarded dispatch; role-shaped Business Stock UI and search. | Operators see availability; administrator contracts expose exact quantities and maintenance. Allocation is an explicit application contract; only guarded dispatch consumes it. |
-| Orders | Authoritative order drafts, exact customer confirmation/cancellation, changed-term reconfirmation, idempotent pending Order creation; browser-authenticated Orders workspace showing the accepted snapshot, verified Inbox association, Payment/allocation/delivery readiness, Administrator-only cancellation, preparation, moto-taxi dispatch, and customer-receipt confirmation; guarded, audited `confirmed → preparing → delivering → delivered` for fully paid and allocated single-line Orders. Operators and Administrators can record failed or disputed delivery issues against dispatched Orders; Administrators can close a documented false alarm or clear an issue when delivery continues. Open issues block delivery confirmation without changing Order, Payment, dispatch, delivery evidence, or Stock facts. | Pending acceptance does not establish payment, allocation, fulfillment, or delivery. Generic HTTP, service, and Celery lifecycle writes fail closed for guarded transitions; dispatch does not confirm customer receipt. Delivery semantics remain human-reviewed, and the recorded delivery time is MBB's message-receipt time rather than exact physical handoff time. Delivery Issue Reporting and Triage V1 does not return Stock, refund, reverse, exchange, notify, or add Order statuses. Orders with any Payment state require a future Payment-owned cancellation workflow. |
-| Payments | Provider-independent creation of one durable, unverified pending Payment intent from an accepted single-line Order, with explicit method selection, immutable commercial and customer snapshots, and transaction-safe replay protection. | No provider initiation, provider-event acceptance, settlement verification, money movement, Order confirmation, or automatic Stock allocation is enabled. |
-| Customers | First-class Business workspace with authorized, searchable, paginated Customer overview keyed by permanent Customer ID; full canonical phone visibility for Operators and Administrators; Customer-owned last interaction, verified Channel and earliest recorded Lead-source provenance; detail identity, preferences, bounded recent conversations and Orders; preserved Inbox shortcut; Administrator-only audited edits with stale-write protection; one-way opt-out from verified inbound WhatsApp evidence, including pending internal follow-up cancellation. | CRM reads require `customer.read`; phone identity remains immutable and is excluded from audit metadata and application logs. Inbox contracts remain masked. Communication channel, first recorded Lead source, preferred contact channel (currently not recorded), and Lead qualification remain distinct. Consent grant and opt-out reversal are disabled pending an approved evidence and revocation policy; no cross-channel identity merge or external action is performed. |
-| Inbox | Conversation history, ownership/takeover and return-to-AI controls, replies, internal notes, escalation creation, authoritative offer lookup, Operator-owned single-line Order Draft preparation with exact customer-confirmation instructions, Relance state, and lazy read-only Customer Activity with bounded recent conversations and related Orders. | Draft preparation revalidates Product, Pricing, Stock, Customer, and conversation facts but does not send a message, create an Order, reserve Stock, or take Payment. Reply acceptance is distinct from external delivery. Ownership and execution state remain authoritative across AI and human actions. Customer Activity masks phone identity, keeps communication channel distinct from acquisition source, and does not merge identities without an authoritative Customer relationship. |
-| AI | Provider-neutral turns; DeepSeek and Claude adapters; product search/detail, order-draft and human-handoff capabilities; commercial grounding, durable recovery, stale-work guards, and evaluation tooling. | Optional and constrained by business contracts. `AI_ADAPTER` and `AI_TURN_PROVIDER` default to `disabled`; adapter implementation does not prove a live connection or current provider quality. |
-| Relance | Durable V2 candidates, consent/template readiness, offline delivery contract, two-attempt cadence, stop/uncertainty handling, and Inbox projections. | V2 delivery rejects live transports and has no production delivery task or sender wiring. Legacy Relance code remains separate; its AI execution was retired. Live V2 follow-up is pending. |
+| Products, Pricing, and Stock | Product families and sellable variants, USD prices and derived Congolese franc (CDF) quotes, availability, and audited inventory operations | Administrators manage exact quantities and manual exchange rates. Automatic rate refresh is off by default. |
+| Inbox and Customers | Conversation ownership, replies, notes, escalation, offer lookup, order drafts, customer records, and opt-out from verified inbound evidence | Inbox masks phone identity. An accepted reply still requires separate delivery evidence. |
+| Orders and Payments | Order acceptance, provider-independent pending payment intents, and guarded preparation, dispatch, and receipt confirmation for eligible paid and allocated single-line orders | Order acceptance creates a pending order. Payment verification and stock allocation are separate steps. External settlement is outside the current payment flow. |
+| AI and Relance | Optional AI-assisted search, draft preparation, and human handoff. Relance (customer follow-up) has an offline V2 delivery contract. | AI providers are disabled by default. Relance V2 has no live sender wiring. |
 
-Primary implementation: [Catalog](backend/app/modules/catalog/service.py),
-[Pricing](backend/app/modules/pricing/service.py),
-[Inventory](backend/app/modules/inventory/service.py),
-[Order Stock allocation](backend/app/modules/m7_conversion/order_allocation.py),
-[Payment intents](backend/app/modules/m7_conversion/payment_intents.py),
-[Customer profiles](backend/app/modules/customer_profile/service.py),
-[order drafts](backend/app/modules/m7_conversion/order_drafts.py),
-[operator contracts](backend/app/api/v1/operator_conversations.py),
-[AI capabilities](backend/app/ai/capabilities.py),
-[Relance](backend/app/modules/m6_relance/delivery.py), and
-[React routes](frontend/src/app/router.tsx).
+## Architecture
 
-## Architecture and ownership
+MBB is a modular monolith. FastAPI hosts the business domains, PostgreSQL stores authoritative business records, Redis supports temporary state and queues, and Celery runs selected background jobs. Nginx serves the React workspace and proxies its API calls over the same HTTPS origin. Messaging and AI providers connect through adapters.
 
-MBB is a modular monolith: FastAPI and PostgreSQL provide the business backend;
-Redis supports temporary state and queues; Celery handles selected asynchronous
-work. Nginx serves the React build and same-origin API. Streamlit is retired.
+For domain ownership, the order lifecycle, and the main code entry points, see the [current architecture](docs/architecture.md).
 
-Each domain owns its data, invariants, lifecycle, and operations. Cross-domain
-work uses explicit application/service contracts. The read-only
-[Product Offer](backend/app/modules/product_offer/service.py) contract composes
-catalog identity, Pricing authority, and Stock availability for Inbox, AI, and
-order preparation. Consumers must not invent or independently maintain those
-facts. Baileys and other external integrations remain adapters.
+## Validation
 
-## Evidence and development status
+| Evidence | What it covers |
+| --- | --- |
+| [Local runtime](docs/recovery/evidence/final_local_runtime_evidence.md) and [messaging recovery](docs/recovery/evidence/final_messaging_evidence.md) | Historical isolated startup and recovery, including controlled WhatsApp inbound-to-fallback delivery through Baileys. |
+| [HTTPS Inbox](docs/bca2-slice3-validation.md) | Local browser authentication, ownership, reply acceptance, internal notes, and escalation. |
+| [Order acceptance](docs/bca2-slice5-validation.md) | Customer confirmation and replay through one pending order and its read API, using a scripted AI adapter and no external effects. |
+| [Conversation ownership](docs/bca2-slice6-validation.md) | Local integration checks for handoff and protection against work from a previous owner. |
+| [Products → Stock → Inbox regression runner](scripts/run_products_stock_inbox_e2e.py) | A repeatable browser check covering catalog, pricing, stock, offer lookup, permissions, and customer and order navigation. |
 
-Recovery and stabilization are closed for the validated local/codebase scope.
-The protected annotated tag `local-stabilized-v1` remains at
-`cb39748deecf8ebe28c6ce3cded734754becbeb1`; `main` has advanced through product work.
-This is not production, pilot, public-deployment, or general feature readiness.
+Each report applies to the revision and conditions it records. The protected `local-stabilized-v1` tag identifies the local recovery baseline. The baseline and the evidence below apply to local validation.
 
-Evidence is scoped to the revision and conditions in each report:
+## Develop locally
 
-- [Local runtime evidence](docs/recovery/evidence/final_local_runtime_evidence.md)
-  and [messaging evidence](docs/recovery/evidence/final_messaging_evidence.md)
-  record historical isolated startup/recovery and controlled Baileys
-  inbound-to-fallback delivery. They do not validate today's entire application
-  or permanently approve the unofficial WhatsApp transport for production.
-- [React HTTPS validation](docs/bca2-slice3-validation.md) records a local browser
-  journey through authentication, ownership, accepted reply, note, and escalation.
-- [Order acceptance validation](docs/bca2-slice5-validation.md) records connected
-  M1 confirmation/replay through one pending Order and its read API, with zero
-  Payments or external effects and unchanged inventory. It uses a scripted AI
-  adapter, not live-provider inference.
-- [Conversation authority validation](docs/bca2-slice6-validation.md) records local
-  integration checks for ownership, handoff, and stale-authority protection.
-- Current Products, Stock, offer-lookup, AI, and Relance test sources cover
-  individual contracts and selected connected paths. Test presence alone is not
-  a passing result; earlier reports do not certify later commits.
-- The Products → Stock → Inbox regression runs the real React UI through HTTPS,
-  FastAPI, and disposable PostgreSQL. It covers creation, price, lifecycle,
-  stock transitions, offer lookup, role restrictions, stale-write rejection,
-  Inbox Customer Activity navigation to an authoritative related Order, and the
-  contextual Customer profile read/edit and evidence-backed opt-out path.
+Use Python 3.12, a Node 22 release supported by the frontend dependencies, and Docker Compose v2 for isolated infrastructure.
 
-Payment, fulfillment, live Relance, and limited-user/public operation require
-their own authorized scope and matching integration/runtime evidence.
-
-## Local setup
-
-Use Python 3.12 for the backend, Node 22 compatible with the frontend package
-engines, and Docker with Compose v2 for isolated infrastructure. The checked-in
-images use Python 3.12 and Node 22.
-
-1. Create a local `.env` from [`.env.example`](.env.example) if one does not exist;
-   retain the disabled AI/send/scheduling gates. Do not overwrite an existing setup.
-2. Provision the secret files referenced by the chosen Compose services.
-   [`scripts/init_secrets.sh`](scripts/init_secrets.sh) is an optional Bash helper
-   that skips existing files, but creates placeholders and does not provision
-   every current secret. Replace placeholders and supply missing files before
-   startup. Never commit `.env`, credentials, or `secrets/` contents.
-3. Keep the database name `mbb` when using the current
-   [`scripts/init_db.sql`](scripts/init_db.sql). Use disposable data for validation;
-   never reuse the retained stabilization backup as a test database.
-4. Install backend development dependencies from `backend/`:
+1. Copy [`.env.example`](.env.example) to `.env` if needed. Keep external effects and scheduling disabled for local validation.
+2. Provision the secret files required by the Compose services you select. [`scripts/init_secrets.sh`](scripts/init_secrets.sh) creates some placeholders. Supply missing files and replace placeholders before startup. Keep credentials and `secrets/` contents out of Git.
+3. Use a disposable PostgreSQL database. The checked-in [database initialization script](scripts/init_db.sql) expects the database name `mbb`.
+4. Install test dependencies from `backend/`.
 
    ```powershell
    python -m venv venv
    .\venv\Scripts\python.exe -m pip install -r requirements-test.txt
    ```
 
-5. Install and check the React frontend from `frontend/`:
+5. Follow the [frontend guide](frontend/README.md) for dependency installation, checks, and authenticated HTTPS setup. Use the required services from [base Compose](docker-compose.yml) and the relevant override. The [development override](docker-compose.dev.yml) adds Baileys and debug ports.
 
-   ```powershell
-   npm ci
-   npm run typecheck
-   npm run lint
-   npm run test:run -- --maxWorkers=1
-   npm run build
-   ```
-
-Runtime startup is task-specific: select only required services from
-[`docker-compose.yml`](docker-compose.yml) and the appropriate override. The
-[development override](docker-compose.dev.yml) adds Baileys and exposes debug
-ports; an unrestricted `up` also includes workers and Beat. Keep external effects
-and scheduling disabled unless explicitly authorized. The
-[production override](docker-compose.prod.yml) is configuration, not deployment
-approval or public-runtime proof.
-
-The supported authenticated browser path is **HTTPS Nginx → React + same-origin
-FastAPI**. Nginx builds the frontend via `nginx/Dockerfile`; Node is not a runtime
-service. Browser access requires explicit `BROWSER_AUTH_ENABLED`, an exact allowed
-origin, independent session/CSRF/idempotency secrets, and provisioned accounts
-through [`backend/scripts/operator_accounts.py`](backend/scripts/operator_accounts.py).
-HTTP or `npm run dev` alone does not satisfy the Secure-cookie authentication
-contract. See [frontend setup](frontend/README.md) for that contract; its historical
-scope sections are not a complete current feature inventory.
-
-## Validation and safe development
-
-Follow [AGENTS.md](AGENTS.md) for durable engineering and Git rules. The current
-approved task defines scope; historical roadmaps and design targets do not add
-features or establish readiness.
-
-Run focused tests for the changed contracts. Backend PostgreSQL suites require
-their suite-specific disposable database variables; for example,
-`AI2B_TEST_DATABASE_URL` enables the commerce browser API suites. Read fixtures
-before running them and report skipped tests. Frontend tests use mocked HTTP
-contracts and do not establish backend integration or runtime delivery.
-
-Run the isolated Products → Stock → Inbox browser regression from the repository
-root after installing backend test and frontend dependencies and ensuring Docker
-is running. The runner uses cached Playwright Chromium, creates only disposable
-containers and temporary files, and disables all external effects:
+With Docker running, frontend and backend test dependencies installed, and Playwright Chromium cached, run the disposable browser regression from the repository root.
 
 ```powershell
 python scripts/run_products_stock_inbox_e2e.py
 ```
 
-The example environment disables AI, WhatsApp sends, CRM writes, payments,
-Relance, scheduled tasks, and MAPS fanout. Check effective configuration for each
-authorized run; defaults and implementation are not evidence of current runtime
-state. Preserve authorization, Origin/CSRF, reauthentication, uniqueness,
-idempotency, escaping, audit, and send-ledger boundaries.
+Focused PostgreSQL suites use fixture-specific database settings. For example, the commerce browser API suites use `AI2B_TEST_DATABASE_URL`. Check fixture requirements and report skipped tests. See [repository development rules](AGENTS.md).
 
-License: internal MBB project; not for external distribution.
+## Documentation
+
+- [Current architecture](docs/architecture.md) covers the operating model, key workflows, and code map.
+- [Frontend guide](frontend/README.md) covers the React workspace, local checks, and browser authentication.
+- [Project foundation](Documentation/Project%20Definition%20%26%20Foundation.md), [goals](Documentation/Goal%20Statement.md), and [roadmap](Documentation/Implementation%20Roadmap%20%26%20Workflow.md) record the original lead-nurturing initiative and its targets.
+
+The repository describes MBB as an internal project. See the [license file](LICENSE).

@@ -544,7 +544,7 @@ Phase 1 is divided into **5 strategic stages**, each with a clear milestone and 
 | Security audit (30-point checklist) | `tests/security/audit_checklist.md` | ✅ Done |
 | 9 static relance templates (3 langs × 3 attempts) | `backend/app/modules/m6_relance/templates/` | ✅ Done |
 | Native tone audit | Pending Lab Team review | ⬜ Pending |
-| Pilot runbook | `docs/pilot_runbook.md` | ✅ Done |
+| Pilot runbook | Historical Phase 1.E deliverable | Superseded |
 
 **Acceptance Criteria:**
 - [x] Integration test suite covers all 15 scenarios

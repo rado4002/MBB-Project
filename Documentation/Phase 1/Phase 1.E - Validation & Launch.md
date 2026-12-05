@@ -260,7 +260,7 @@ Post-Migration:
 | 6 | Security audit checklist (30 checks) | 1.9 | ✅ Done | `tests/security/audit_checklist.md` |
 | 7 | 9 relance templates (3 langs × 3 attempts) | 1.9 | ✅ Created | `backend/app/modules/m6_relance/templates/` |
 | 8 | Native tone approval | 1.9 | ⬜ Pending | Lab Team review required |
-| 9 | Pilot runbook | 1.9 | ✅ Done | `docs/pilot_runbook.md` |
+| 9 | Pilot runbook | 1.9 | Superseded | Historical Phase 1.E deliverable |
 | 10 | Official WhatsApp API adapter | 1.10 | ✅ Done (prior) | `backend/app/adapters/messaging/whatsapp_official_adapter.py` |
 | 11 | Production docker-compose overlay | 1.10 | ✅ Done | `docker-compose.prod.yml` |
 | 12 | Production Nginx SSL config | 1.10 | ✅ Done | `nginx/conf.d/mbb.ssl.conf` |
@@ -295,7 +295,6 @@ tests/
     └── audit_checklist.md          # Security audit results
 
 docs/
-├── pilot_runbook.md                # Operational procedures
 ├── pilot_results.md                # Pilot metrics + analysis
 └── phase2_plan.md                  # Phase 2 planning
 ```
